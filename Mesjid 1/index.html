@@ -1,4 +1,4 @@
-    <!DOCTYPE html>
+ <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -37,9 +37,18 @@
 
 
     /* Background Utama (Center & Repeatable untuk Pattern) */
-    .main-bg-layer { position: absolute; inset: 0; z-index: 0; background-position: center center; background-repeat: repeat; background-size: auto; pointer-events: none; opacity: 0.45; }
+    .main-bg-layer { 
+     position: absolute; inset: 0; z-index: 0; 
+     background-position: center center; background-repeat: repeat; 
+     background-size: auto; pointer-events: none; 
+     opacity: 0.5; 
+     }
+
+
     /* Agar konten berada di atas background utama */
     .left-sidebar, .right-main { position: relative; z-index: 1; }
+
+
     /* SIDEBAR KIRI */
     .left-sidebar { border: 6px solid var(--border-green); display: flex; flex-direction: column; background-color: var(--bg-sidebar-top); height: 100%; }
     .loc-box { padding: 18px 12px; text-align: center; border-bottom: 5px solid var(--border-green); height: 185px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
@@ -53,8 +62,14 @@
     .prayer-item.active .p-name, .prayer-item.active .p-time { color: var(--text-yellow); }
     .sidebar-bottom { height: 95px; background-color: var(--bg-card); display: flex; justify-content: center; align-items: center; padding: 8px 12px; font-size: 27px; font-weight: 700; border-top: 3px solid #094725; text-align: center; position: relative; overflow: hidden; }
     .sidebar-bottom span { position: relative; z-index: 2; }
+
+
     /* Gambar Background untuk Setiap Kolom Kecil di Panel Kiri */
     .panel-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 1; opacity: 0.45; pointer-events: none; }
+
+
+
+
     /* AREA KANAN */
     .right-main {
       width: 1447px;
@@ -67,8 +82,7 @@
       overflow: hidden;
      }
 
-
-         .top-header {
+      .top-header {
       width: 1447px;
       height: 203px;
       border: 6px solid var(--border-green);
@@ -114,32 +128,55 @@
     .slide-container { width: 100%; height: 100%; background-color: #36b34a; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden; }
     
 
-    .slide-img {
+    .slide-item {
       width: 100%;
       height: 100%;
       object-fit: cover;
       position: absolute;
       inset: 0;
       opacity: 0;
-      transform: scale(1.15);
       transition: opacity 1.5s ease-in-out;
       z-index: 1;
       will-change: transform, opacity;
     }
-    .slide-img.prev-slide {
+    img.slide-item {
+      transform: scale(1.15);
+
+
+      video.slide-item {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      object-fit: fill !important;
+      transform: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+
+
+    }
+    .slide-item.prev-slide {
       opacity: 0;
       z-index: 2;
+    }
+    img.slide-item.prev-slide {
       animation: slowZoomOut 17.5s linear forwards;
     }
-    .slide-img.active-slide {
+    .slide-item.active-slide {
       opacity: 1;
       z-index: 3;
+    }
+    img.slide-item.active-slide {
       animation: slowZoomOut 17.5s linear forwards;
     }
     @keyframes slowZoomOut {
       0% { transform: scale(1.15); }
       100% { transform: scale(1.0); }
     }
+
 
 
     .slide-placeholder { text-align: center; z-index: 0; padding: 30px; }
@@ -161,8 +198,7 @@
     .iqomah-circle .iq-title { font-size: 56px; letter-spacing: 4px; font-weight: 400; margin-bottom: 18px; }
     .iqomah-circle .iq-timer { font-size: 112px; font-weight: 700; font-variant-numeric: tabular-nums; }
 
-
-      .bottom-marquee {
+   .bottom-marquee {
       width: 1447px;
       height: 103px;
       border: 6px solid var(--border-green);
@@ -173,20 +209,27 @@
       white-space: nowrap;
       position: relative;
     }
-    .marquee-track {
+
+
+   .marquee-track {
       display: inline-block;
       padding-left: 100%;
       font-size: 46px;
       font-weight: 700;
       color: var(--text-yellow);
-      animation: marqueeAnim 24s linear infinite;
+      animation: marqueeAnim 32s linear infinite;
+      will-change: transform;
+      transform: translate3d(0, 0, 0);
       position: relative;
       z-index: 2;
     }
 
 
+   @keyframes marqueeAnim {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-100%, 0, 0); }
+    }
 
-    @keyframes marqueeAnim { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
     .floating-controls { position: fixed;
       bottom: 14px;
       left: 14px;
@@ -209,18 +252,24 @@
       text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.9), 0px 0px 3px rgba(0, 0, 0, 0.85);
     }
 
-    /* Layar Gelap Otomatis Saat Sholat Berlangsung */
-      .sholat-blackout {
+   
+    /* Layar Gelap Otomatis Saat Sholat Berjamaah Berlangsung (Kompatibel Smart TV) */
+    .sholat-blackout {
       display: none;
       position: fixed;
-      inset: 0;
-      z-index: 900;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 9999;
       background-color: #000000;
-      color: #334155;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
+      padding: 40px;
     }
     .sholat-blackout.active {
       display: flex;
@@ -228,19 +277,21 @@
     .sholat-blackout .bo-msg {
       font-size: 42px;
       font-weight: 700;
-      letter-spacing: 3px;
+      letter-spacing: 2px;
       color: #ffffff;
-      opacity: 0.75; /* Ubah antara 0.5 (redup) sampai 1.0 (terang penuh) */
-      margin-bottom: 16px;
+      opacity: 0.8;
+      margin-bottom: 18px;
       text-transform: uppercase;
+      line-height: 1.3;
     }
     .sholat-blackout .bo-clock {
       font-size: 84px;
       font-weight: 700;
       color: #ffe600;
-      opacity: 0.75; /* Ubah antara 0.5 (redup) sampai 1.0 (terang penuh) */
+      opacity: 0.85;
       font-variant-numeric: tabular-nums;
     }
+
 
 
     /* Sembunyikan kursor mouse secara otomatis saat mode Full Screen */
@@ -334,9 +385,9 @@
   <div class="tv-screen" id="tv-screen">
     <!-- ===================================================================== -->
     <!-- 1. BACKGROUND UTAMA (1920 x 1080) - Posisi Center & Repeat (Pattern)  -->
-    <!-- Ganti "bg-utama.png" dengan nama file pattern/gambar Bapak            -->
+    <!-- Ganti "bg-utama.jpg" dengan nama file pattern/gambar Bapak            -->
     <!-- ===================================================================== -->
-    <img src="bg-utama.png" id="main-bg-source" style="display:none;" onload="document.getElementById('main-bg-layer').style.backgroundImage='url(' + this.src + ')'" onerror="this.remove()" />
+    <img src="bg-utama.jpg" id="main-bg-source" style="display:none;" onload="document.getElementById('main-bg-layer').style.backgroundImage='url(' + this.src + ')'" onerror="this.remove()" />
     <div class="main-bg-layer" id="main-bg-layer"></div>
 
     <!-- KOLOM KIRI -->
@@ -388,8 +439,7 @@
 
     <!-- KOLOM KANAN -->
     <main class="right-main">
-
-       <header class="top-header">
+            <header class="top-header">
         <img src="bg-header.jpg" class="panel-bg-img" onerror="this.remove()" />
         <div class="logo-box"><img src="logo.png" alt="Logo" onerror="this.style.display='none'" /></div>
         <div class="mosque-info">
@@ -406,17 +456,23 @@
 
 
       <section class="center-stage">
+        
         <div class="slide-container" id="slide-area">
           <div class="slide-placeholder" id="slide-placeholder">
             <h3>SLIDE AREA (1429 x 709 px)</h3>
-            <p>Letakkan slide1.jpg s/d slide5.jpg di folder yang sama</p>
+            <p>Letakkan slide1.jpg s/d 5 atau video di folder yang sama urutkan sesuai keinginan</p>
           </div>
-          <img src="slide1.jpg" class="slide-img" onerror="this.remove()" />
-          <img src="slide2.jpg" class="slide-img" onerror="this.remove()" />
-          <img src="slide3.jpg" class="slide-img" onerror="this.remove()" />
-          <img src="slide4.jpg" class="slide-img" onerror="this.remove()" />
-          <img src="slide5.jpg" class="slide-img" onerror="this.remove()" />
+          <img src="slide1.jpg" class="slide-item" onerror="this.remove()" />
+          <img src="slide2.jpg" class="slide-item" onerror="this.remove()" />
+          <img src="slide3.jpg" class="slide-item" onerror="this.remove()" />
+          <img src="slide4.jpg" class="slide-item" onerror="this.remove()" />
+          <img src="slide5.jpg" class="slide-item" onerror="this.remove()" />
+          <video src="video1.mp4" class="slide-item" style="position:absolute; top:0; left:0; width:1447px; height:709px; object-fit:fill; transform:none;" playsinline preload="auto" onerror="this.remove()"></video>
+         <video src="video2.mp4" class="slide-item" style="position:absolute; top:0; left:0; width:1447px; height:709px; object-fit:fill; transform:none;" playsinline preload="auto" onerror="this.remove()"></video>
         </div>
+
+
+ 
         <div class="iqomah-overlay" id="iqomah-overlay">
           <div class="iqomah-circle">
             <div class="iq-title" id="iqomah-title">IQOMAH</div>
@@ -425,13 +481,13 @@
         </div>
       </section>
 
-
-      <footer class="bottom-marquee">
+        <footer class="bottom-marquee">
         <img src="bg-running.jpg" class="panel-bg-img" onerror="this.remove()" />
         <div class="marquee-track" id="running-text">
           SELAMAT DATANG DI MASJID AL-IKHLAS BATAM — LURUSKAN DAN RAPATKAN SHAF SHOLAT BERJAMAAH — MOHON NONAKTIFKAN PONSEL ANDA
         </div>
       </footer>
+
 
 
     </main>
@@ -492,6 +548,8 @@
     <button onclick="stopAllAudio()">Stop</button>
     <button onclick="toggleFullScreen()">Full Screen</button>
     <button onclick="toggleTimePanel()">Koreksi Waktu</button>
+    <button id="video-sound-btn" onclick="toggleVideoSound()">Suara Video: ON</button>
+
 
 
   </div>
@@ -504,8 +562,8 @@
   <script>
     
     const CONFIG = {
-      orgTitle: "MASJID AL-IKHLAS BATAM",
-      orgSubtitle: "Tembesi, Kota Batam, Kepulauan Riau",
+      orgTitle: "MASJID NURUD DAKWAH",
+      orgSubtitle: "Perum Bumi Sakinah Tembesi, Kota Batam",
       cityLines: "BATAM,<br>INDONESIA",
       latitude: 1.0456,
       longitude: 104.0305,
@@ -546,36 +604,75 @@
     window.addEventListener("resize", fitScreen1920x1080);
     fitScreen1920x1080();
  
+  
+    let slideTimer = null;
+    let isSlidePaused = false;
+    let videoSoundEnabled = true;
+
+    function toggleVideoSound() {
+      videoSoundEnabled = !videoSoundEnabled;
+      document.getElementById("video-sound-btn").innerText = "Suara Video: " + (videoSoundEnabled ? "ON" : "OFF");
+      document.querySelectorAll("video.slide-item").forEach(function(v) {
+        v.muted = !videoSoundEnabled;
+      });
+    }
+
+    function nextSlide() {
+      if (isSlidePaused) return;
+      const slides = document.querySelectorAll(".slide-item");
+      if (slides.length === 0) return;
+      currentSlideIdx = (currentSlideIdx + 1) % slides.length;
+      showSlide(currentSlideIdx);
+    }
+
     function showSlide(index) {
-      const slides = document.querySelectorAll(".slide-img");
+      clearTimeout(slideTimer);
+      const slides = document.querySelectorAll(".slide-item");
       const placeholder = document.getElementById("slide-placeholder");
       if (slides.length === 0) return;
       if (placeholder) placeholder.style.display = "none";
 
-      const nextImg = slides[index % slides.length];
-      slides.forEach(function(img) {
-        if (img.classList.contains("active-slide") && img !== nextImg) {
-          img.classList.remove("active-slide");
-          img.classList.add("prev-slide");
-        } else if (img !== nextImg) {
-          img.classList.remove("active-slide", "prev-slide");
+      const nextEl = slides[index % slides.length];
+      slides.forEach(function(el) {
+        if (el.classList.contains("active-slide") && el !== nextEl) {
+          el.classList.remove("active-slide");
+          el.classList.add("prev-slide");
+          if (el.tagName === "VIDEO") {
+            el.muted = true;
+            setTimeout(function() { el.pause(); el.currentTime = 0; }, 1500);
+          }
+        } else if (el !== nextEl) {
+          el.classList.remove("active-slide", "prev-slide");
+          if (el.tagName === "VIDEO") { el.muted = true; el.pause(); el.currentTime = 0; }
         }
       });
 
-      nextImg.classList.remove("prev-slide", "active-slide");
-      void nextImg.offsetWidth;
-      nextImg.classList.add("active-slide");
+      nextEl.classList.remove("prev-slide", "active-slide");
+      void nextEl.offsetWidth;
+      nextEl.classList.add("active-slide");
+
+      if (nextEl.tagName === "VIDEO") {
+        nextEl.currentTime = 0;
+        nextEl.muted = !videoSoundEnabled;
+        nextEl.onended = function() { nextSlide(); };
+        if (!isSlidePaused) {
+          nextEl.play().catch(function() {
+            // Browser autoplay policy: fallback to muted if user hasn't clicked the page yet
+            nextEl.muted = true;
+            nextEl.play().catch(function() { slideTimer = setTimeout(nextSlide, 3000); });
+          });
+        }
+      } else if (!isSlidePaused) {
+        slideTimer = setTimeout(nextSlide, CONFIG.slideDurationSec * 1000);
+      }
     }
 
-
     window.addEventListener("load", function() { showSlide(0); });
-    setInterval(function() {
-      const slides = document.querySelectorAll(".slide-img");
-      if (slides.length > 0) {
-        currentSlideIdx = (currentSlideIdx + 1) % slides.length;
-        showSlide(currentSlideIdx);
-      }
-    }, CONFIG.slideDurationSec * 1000);
+
+   
+
+
+
     function stopAllAudio() { audioRegular.pause(); audioRegular.currentTime = 0; audioSubuh.pause(); audioSubuh.currentTime = 0; }
     function toggleSound() {
       soundEnabled = !soundEnabled;
@@ -676,12 +773,14 @@
 
       const blackoutEl = document.getElementById("sholat-blackout");
       if (activeSholatEnd && now < activeSholatEnd) {
+        document.getElementById("iqomah-overlay").classList.remove("show");
         blackoutEl.classList.add("active");
         return;
       } else {
         activeSholatEnd = null;
         blackoutEl.classList.remove("active");
       }
+
 
       const raw = calcPrayerTimes(now, CONFIG.latitude, CONFIG.longitude, CONFIG.timezone);
       document.getElementById("sidebar-bottom-text").innerText = "IMSAK " + formatHHMM(decimalToDate(now, raw.imsak)) + " | SYURUQ " + formatHHMM(decimalToDate(now, raw.syuruq));
