@@ -746,25 +746,58 @@
     }
     function formatHHMM(d) { return d.toTimeString().slice(0, 5); }
     function pad(n) { return String(n).padStart(2, "0"); }
-    function updateDashboard() {
-      const now = new Date();
-      const isFriday = (now.getDay() === 5); // Otomatis deteksi Hari Jumat
-      const timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+
+
+
+
+    let cachedDayKey = "";
+    let cachedPrayers = [];
+
+    function refreshDailySchedule(now) {
+      const dayKey = now.getFullYear() + "-" + now.getMonth() + "-" + now.getDate() + "-" + (CONFIG.hijriOffset || 0) + "-" + JSON.stringify(CONFIG.offsets);
+      if (dayKey === cachedDayKey && cachedPrayers.length > 0) return;
+      cachedDayKey = dayKey;
+
+      const isFriday = (now.getDay() === 5);
       document.getElementById("org-title").innerText = CONFIG.orgTitle;
       document.getElementById("org-subtitle").innerText = CONFIG.orgSubtitle;
       document.getElementById("city-name").innerHTML = CONFIG.cityLines;
-      document.getElementById("clock").innerText = timeStr;
-      document.getElementById("bo-clock").innerText = timeStr;
       document.getElementById("gregorian-day").innerText = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
       document.getElementById("gregorian-year").innerText = now.getFullYear();
 
+      try {
+        const hijriDateObj = new Date(now);
+        hijriDateObj.setDate(hijriDateObj.getDate() + (CONFIG.hijriOffset || 0));
+        document.getElementById("hijri-date").innerText = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(hijriDateObj).toUpperCase();
+      } catch (e) {}
 
-      try { document.getElementById("hijri-date").innerText = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now).toUpperCase(); } catch (e) {}
-
-
-      // Ubah label Dzuhur menjadi JUMAT secara otomatis pada hari Jumat
       const dhuhrLabelEl = document.querySelector("#card-dhuhr .p-name");
       if (dhuhrLabelEl) dhuhrLabelEl.innerText = isFriday ? "JUMAT" : "DZUHUR";
+
+      const raw = calcPrayerTimes(now, CONFIG.latitude, CONFIG.longitude, CONFIG.timezone);
+      document.getElementById("sidebar-bottom-text").innerText = "IMSAK " + formatHHMM(decimalToDate(now, raw.imsak)) + " | SYURUQ " + formatHHMM(decimalToDate(now, raw.syuruq));
+
+      cachedPrayers = [
+        { id: "fajr", name: "SUBUH", time: decimalToDate(now, raw.fajr) },
+        { id: "dhuhr", name: isFriday ? "JUMAT" : "DZUHUR", time: decimalToDate(now, raw.dhuhr) },
+        { id: "asr", name: "ASHAR", time: decimalToDate(now, raw.asr) },
+        { id: "maghrib", name: "MAGHRIB", time: decimalToDate(now, raw.maghrib) },
+        { id: "isha", name: "ISYA", time: decimalToDate(now, raw.isha) }
+      ];
+
+      cachedPrayers.forEach(function(p) {
+        document.getElementById("time-" + p.id).innerText = formatHHMM(p.time);
+      });
+    }
+
+
+    function updateDashboard() {
+      const now = new Date();
+      refreshDailySchedule(now);
+
+      const timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+      document.getElementById("clock").innerText = timeStr;
+      document.getElementById("bo-clock").innerText = timeStr;
 
       const blackoutEl = document.getElementById("sholat-blackout");
       if (activeSholatEnd && now < activeSholatEnd) {
@@ -776,22 +809,13 @@
         blackoutEl.classList.remove("active");
       }
 
-
-      const raw = calcPrayerTimes(now, CONFIG.latitude, CONFIG.longitude, CONFIG.timezone);
-      document.getElementById("sidebar-bottom-text").innerText = "IMSAK " + formatHHMM(decimalToDate(now, raw.imsak)) + " | SYURUQ " + formatHHMM(decimalToDate(now, raw.syuruq));
-      const prayers = [
-        { id: "fajr", name: "SUBUH", time: decimalToDate(now, raw.fajr) },
-        { id: "dhuhr", name: isFriday ? "JUMAT" : "DZUHUR", time: decimalToDate(now, raw.dhuhr) },
-        { id: "asr", name: "ASHAR", time: decimalToDate(now, raw.asr) },
-        { id: "maghrib", name: "MAGHRIB", time: decimalToDate(now, raw.maghrib) },
-        { id: "isha", name: "ISYA", time: decimalToDate(now, raw.isha) }
-      ];
-      prayers.forEach(function(p) {
-        document.getElementById("time-" + p.id).innerText = formatHHMM(p.time);
+      cachedPrayers.forEach(function(p) {
         document.getElementById("card-" + p.id).classList.remove("active");
       });
+
       const iqOverlay = document.getElementById("iqomah-overlay");
       const slideArea = document.getElementById("slide-area");
+
       if (activeIqamah && now < activeIqamah.endTime) {
         slideArea.style.visibility = "hidden";
         iqOverlay.classList.add("show");
@@ -816,17 +840,19 @@
         iqOverlay.classList.remove("show");
         slideArea.style.visibility = "visible";
       }
-      let nextP = prayers.find(function(p) { return p.time > now; });
+
+      let nextP = cachedPrayers.find(function(p) { return p.time > now; });
       if (!nextP) {
         const tmr = new Date(now);
         tmr.setDate(tmr.getDate() + 1);
         nextP = { id: "fajr", name: "SUBUH", time: decimalToDate(tmr, calcPrayerTimes(tmr, CONFIG.latitude, CONFIG.longitude, CONFIG.timezone).fajr) };
       }
-      
+
       const diffSec = Math.floor((nextP.time - now) / 1000);
       if (diffSec === 0 && lastAlertedPrayer !== nextP.name + now.getDate()) {
         lastAlertedPrayer = nextP.name + now.getDate();
         playAdhanByType(nextP.id);
+        const isFriday = (now.getDay() === 5);
         const isJumatNow = (isFriday && nextP.id === "dhuhr");
         const iqDur = CONFIG.iqamahMinutes[isJumatNow ? "jumat" : nextP.id] || 10;
         activeIqamah = {
@@ -837,6 +863,7 @@
         };
       }
     }
+
     updateDashboard();
     setInterval(updateDashboard, 1000);
 
