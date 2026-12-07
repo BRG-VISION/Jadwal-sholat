@@ -1,0 +1,852 @@
+    <!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jadwal Sholat TV 1920x1080 - Masjid Al-Ikhlas Batam</title>
+  <style>
+    :root { --bg-dark: #063834; --bg-sidebar-top: #07332e; --bg-card: #126939; --bg-card-active: #1fa358; --border-green: #2cc746; --text-white: #ffffff; --text-yellow: #ffe600; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Tahoma', 'Segoe UI', Arial, sans-serif; }
+    html, body { width: 100%;
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #021c1a;
+      color: var(--text-white);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+}
+
+
+    /* Kanvas Utama 1920 x 1080 px */
+    .tv-screen {  
+      width: 1920px;
+      height: 1080px;
+      background-color: var(--bg-dark);
+      display: grid;
+      grid-template-columns: 425px 1447px;
+      gap: 16px;
+      padding: 16px;
+      flex-shrink: 0;
+      transform-origin: center center;
+      overflow: hidden;
+    }
+
+
+    /* Background Utama (Center & Repeatable untuk Pattern) */
+    .main-bg-layer { position: absolute; inset: 0; z-index: 0; background-position: center center; background-repeat: repeat; background-size: auto; pointer-events: none; opacity: 0.45; }
+    /* Agar konten berada di atas background utama */
+    .left-sidebar, .right-main { position: relative; z-index: 1; }
+    /* SIDEBAR KIRI */
+    .left-sidebar { border: 6px solid var(--border-green); display: flex; flex-direction: column; background-color: var(--bg-sidebar-top); height: 100%; }
+    .loc-box { padding: 18px 12px; text-align: center; border-bottom: 5px solid var(--border-green); height: 185px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
+    .loc-box h1 { font-size: 40px; font-weight: 700; line-height: 1.15; text-transform: uppercase; margin-bottom: 8px; position: relative; z-index: 2; }
+    .loc-box p { font-size: 26px; color: #e2e8f0; position: relative; z-index: 2; }
+    .prayer-list { flex: 1; display: flex; flex-direction: column; }
+    .prayer-item { flex: 1; background-color: var(--bg-card); border-bottom: 3px solid #094725; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: all 0.3s ease; position: relative; overflow: hidden; }
+    .prayer-item.active { background-color: var(--bg-card-active); box-shadow: inset 0 0 25px rgba(255, 230, 0, 0.45); }
+    .prayer-item .p-name { font-size: 44px; font-weight: 400; letter-spacing: 1px; text-transform: uppercase; position: relative; z-index: 2; }
+    .prayer-item .p-time { font-size: 68px; font-weight: 700; line-height: 1.02; position: relative; z-index: 2; }
+    .prayer-item.active .p-name, .prayer-item.active .p-time { color: var(--text-yellow); }
+    .sidebar-bottom { height: 95px; background-color: var(--bg-card); display: flex; justify-content: center; align-items: center; padding: 8px 12px; font-size: 27px; font-weight: 700; border-top: 3px solid #094725; text-align: center; position: relative; overflow: hidden; }
+    .sidebar-bottom span { position: relative; z-index: 2; }
+    /* Gambar Background untuk Setiap Kolom Kecil di Panel Kiri */
+    .panel-bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: 1; opacity: 0.45; pointer-events: none; }
+    /* AREA KANAN */
+    .right-main {
+      width: 1447px;
+      max-width: 1447px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      height: 100%;
+      overflow: hidden;
+     }
+
+
+         .top-header {
+      width: 1447px;
+      height: 203px;
+      border: 6px solid var(--border-green);
+      border-radius: 18px;
+      padding: 16px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background-color: var(--bg-dark);
+      position: relative;
+      overflow: hidden;
+    }
+    .top-header .logo-box,
+    .top-header .mosque-info,
+    .top-header .clock-box {
+      position: relative;
+      z-index: 2;
+    }
+
+
+
+    .logo-box { width: 200px; height: 155px; background-color: #5c3a18; border: 3px solid #1a1a1a; border-radius: 20px; display: flex; justify-content: center; align-items: center; overflow: hidden; flex-shrink: 0; }
+    .logo-box img { width: 100%; height: 100%; object-fit: cover; }
+    .mosque-info { flex: 1; }
+    .mosque-info h2 { font-size: 48px; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .mosque-info p { font-size: 32px; color: #f1f5f9; }
+    .clock-box { text-align: center; min-width: 310px; }
+    .clock-box .live-time { font-size: 66px; font-weight: 700; color: var(--text-yellow); line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .clock-box .live-day { font-size: 26px; color: var(--text-yellow); margin-top: 4px; }
+    .clock-box .live-year { font-size: 30px; font-weight: 700; color: var(--text-yellow); }
+    .center-stage {
+      width: 1447px;
+      height: 709px;
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      background-color: #063834;
+    }
+
+    .slide-container { width: 100%; height: 100%; background-color: #36b34a; position: relative; display: flex; justify-content: center; align-items: center; overflow: hidden; }
+    
+
+    .slide-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transform: scale(1.15);
+      transition: opacity 1.5s ease-in-out;
+      z-index: 1;
+      will-change: transform, opacity;
+    }
+    .slide-img.prev-slide {
+      opacity: 0;
+      z-index: 2;
+      animation: slowZoomOut 17.5s linear forwards;
+    }
+    .slide-img.active-slide {
+      opacity: 1;
+      z-index: 3;
+      animation: slowZoomOut 17.5s linear forwards;
+    }
+    @keyframes slowZoomOut {
+      0% { transform: scale(1.15); }
+      100% { transform: scale(1.0); }
+    }
+
+
+    .slide-placeholder { text-align: center; z-index: 0; padding: 30px; }
+    .slide-placeholder h3 { font-size: 64px; font-weight: 700; }
+    .slide-placeholder p { font-size: 28px; margin-top: 12px; }
+    .iqomah-overlay { 
+      display: none;
+      position: absolute;
+      inset: -2px;
+      z-index: 20;
+      background-color: var(--bg-dark);
+      justify-content: center;
+      align-items: center;
+    }
+
+    .iqomah-overlay.show { 
+     display: flex; }
+    .iqomah-circle { width: 610px; height: 610px; border-radius: 50%; border: 10px dotted var(--text-yellow); background: radial-gradient(circle at 30% 30%, #4b692f, #063117 75%); display: flex; flex-direction: column; justify-content: center; align-items: center; box-shadow: 0 0 50px rgba(0, 0, 0, 0.7); text-align: center; }
+    .iqomah-circle .iq-title { font-size: 56px; letter-spacing: 4px; font-weight: 400; margin-bottom: 18px; }
+    .iqomah-circle .iq-timer { font-size: 112px; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+
+      .bottom-marquee {
+      width: 1447px;
+      height: 103px;
+      border: 6px solid var(--border-green);
+      background-color: var(--bg-dark);
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+    }
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 46px;
+      font-weight: 700;
+      color: var(--text-yellow);
+      animation: marqueeAnim 24s linear infinite;
+      position: relative;
+      z-index: 2;
+    }
+
+
+
+    @keyframes marqueeAnim { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+    .floating-controls { position: fixed;
+      bottom: 14px;
+      left: 14px;
+      z-index: 999;
+      display: flex;
+      gap: 8px;
+      opacity: 0; /* Tersembunyi 100% saat tidak dikenai mouse */
+      transition: opacity 0.3s ease; }
+    .floating-controls:hover { opacity: 1; }
+    .floating-controls button { background: #063834; color: #ffe600; border: 2px solid #2cc746; padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; }
+
+
+  /* Efek Bayangan Teks (Text-Shadow) agar tajam di atas gambar pattern */
+    .loc-box h1, .loc-box p,
+    .prayer-item .p-name, .prayer-item .p-time,
+    .sidebar-bottom span,
+    .mosque-info h2, .mosque-info p,
+    .clock-box .live-time, .clock-box .live-day, .clock-box .live-year,
+    .marquee-track {
+      text-shadow: 2px 3px 6px rgba(0, 0, 0, 0.9), 0px 0px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Layar Gelap Otomatis Saat Sholat Berlangsung */
+      .sholat-blackout {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      background-color: #000000;
+      color: #334155;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+    }
+    .sholat-blackout.active {
+      display: flex;
+    }
+    .sholat-blackout .bo-msg {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #ffffff;
+      opacity: 0.75; /* Ubah antara 0.5 (redup) sampai 1.0 (terang penuh) */
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+    .sholat-blackout .bo-clock {
+      font-size: 84px;
+      font-weight: 700;
+      color: #ffe600;
+      opacity: 0.75; /* Ubah antara 0.5 (redup) sampai 1.0 (terang penuh) */
+      font-variant-numeric: tabular-nums;
+    }
+
+
+    /* Sembunyikan kursor mouse secara otomatis saat mode Full Screen */
+    html.hide-cursor,
+    html.hide-cursor * {
+      cursor: none !important;
+    }
+
+    /* Panel Pengaturan Koreksi Menit & Iqamah */
+    .time-panel {
+      display: none;
+      position: fixed;
+      bottom: 60px;
+      left: 14px;
+      z-index: 1001;
+      background: #042421;
+      border: 2px solid #2cc746;
+      border-radius: 12px;
+      padding: 16px;
+      width: 360px;
+      max-height: 85vh;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.9);
+      color: #ffffff;
+    }
+    .time-panel.open {
+      display: block;
+    }
+    .time-panel h4 {
+      font-size: 15px;
+      color: #ffe600;
+      margin: 10px 0 8px;
+      border-bottom: 1px solid #126939;
+      padding-bottom: 4px;
+    }
+    .time-panel h4:first-child {
+      margin-top: 0;
+    }
+    .offset-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+    .offset-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .offset-controls button {
+      background: #126939;
+      color: #ffffff;
+      border: 1px solid #2cc746;
+      width: 28px;
+      height: 26px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 15px;
+    }
+    .offset-val {
+      min-width: 44px;
+      text-align: center;
+      font-weight: bold;
+      color: #ffe600;
+      font-size: 14px;
+    }
+    .time-panel .reset-btn {
+      width: 100%;
+      margin-top: 10px;
+      background: #126939;
+      color: #ffffff;
+      border: 1px solid #2cc746;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+
+
+  </style>
+</head>
+
+
+
+
+
+<body>
+  <div class="tv-screen" id="tv-screen">
+    <!-- ===================================================================== -->
+    <!-- 1. BACKGROUND UTAMA (1920 x 1080) - Posisi Center & Repeat (Pattern)  -->
+    <!-- Ganti "bg-utama.png" dengan nama file pattern/gambar Bapak            -->
+    <!-- ===================================================================== -->
+    <img src="bg-utama.png" id="main-bg-source" style="display:none;" onload="document.getElementById('main-bg-layer').style.backgroundImage='url(' + this.src + ')'" onerror="this.remove()" />
+    <div class="main-bg-layer" id="main-bg-layer"></div>
+
+    <!-- KOLOM KIRI -->
+    <aside class="left-sidebar">
+      <!-- Kotak Kota & Hijriah -->
+      <div class="loc-box">
+        <img src="bg-kota.jpg" class="panel-bg-img" onerror="this.remove()" />
+        <h1 id="city-name">BATAM,<br>INDONESIA</h1>
+        <p id="hijri-date">HIJR DATE</p>
+      </div>
+
+      <!-- =================================================================== -->
+      <!-- 2. BACKGROUND SETIAP KOLOM SHOLAT (Ganti nama file di src="...")    -->
+      <!-- =================================================================== -->
+      <div class="prayer-list">
+        <div class="prayer-item" id="card-fajr">
+          <img src="bg-subuh.jpg" class="panel-bg-img" onerror="this.remove()" />
+          <div class="p-name">SUBUH</div>
+          <div class="p-time" id="time-fajr">00:00</div>
+        </div>
+        <div class="prayer-item" id="card-dhuhr">
+          <img src="bg-dzuhur.jpg" class="panel-bg-img" onerror="this.remove()" />
+          <div class="p-name">DZUHUR</div>
+          <div class="p-time" id="time-dhuhr">00:00</div>
+        </div>
+        <div class="prayer-item" id="card-asr">
+          <img src="bg-ashar.jpg" class="panel-bg-img" onerror="this.remove()" />
+          <div class="p-name">ASHAR</div>
+          <div class="p-time" id="time-asr">00:00</div>
+        </div>
+        <div class="prayer-item" id="card-maghrib">
+          <img src="bg-maghrib.jpg" class="panel-bg-img" onerror="this.remove()" />
+          <div class="p-name">MAGHRIB</div>
+          <div class="p-time" id="time-maghrib">00:00</div>
+        </div>
+        <div class="prayer-item" id="card-isha">
+          <img src="bg-isya.jpg" class="panel-bg-img" onerror="this.remove()" />
+          <div class="p-name">ISYA</div>
+          <div class="p-time" id="time-isha">00:00</div>
+        </div>
+      </div>
+
+      <!-- Kotak Kiri Bawah (Imsak & Syuruq) -->
+      <div class="sidebar-bottom">
+        <img src="bg-imsak.jpg" class="panel-bg-img" onerror="this.remove()" />
+        <span id="sidebar-bottom-text">IMSAK 04:35 | SYURUQ 05:58</span>
+      </div>
+    </aside>
+
+    <!-- KOLOM KANAN -->
+    <main class="right-main">
+
+       <header class="top-header">
+        <img src="bg-header.jpg" class="panel-bg-img" onerror="this.remove()" />
+        <div class="logo-box"><img src="logo.png" alt="Logo" onerror="this.style.display='none'" /></div>
+        <div class="mosque-info">
+          <h2 id="org-title">MASJID AL-IKHLAS BATAM</h2>
+          <p id="org-subtitle">Tembesi, Kota Batam, Kepulauan Riau</p>
+        </div>
+        <div class="clock-box">
+          <div class="live-time" id="clock">00:00:00</div>
+          <div class="live-day" id="gregorian-day">Day, Month & Date</div>
+          <div class="live-year" id="gregorian-year">Year</div>
+        </div>
+      </header>
+
+
+
+      <section class="center-stage">
+        <div class="slide-container" id="slide-area">
+          <div class="slide-placeholder" id="slide-placeholder">
+            <h3>SLIDE AREA (1429 x 709 px)</h3>
+            <p>Letakkan slide1.jpg s/d slide5.jpg di folder yang sama</p>
+          </div>
+          <img src="slide1.jpg" class="slide-img" onerror="this.remove()" />
+          <img src="slide2.jpg" class="slide-img" onerror="this.remove()" />
+          <img src="slide3.jpg" class="slide-img" onerror="this.remove()" />
+          <img src="slide4.jpg" class="slide-img" onerror="this.remove()" />
+          <img src="slide5.jpg" class="slide-img" onerror="this.remove()" />
+        </div>
+        <div class="iqomah-overlay" id="iqomah-overlay">
+          <div class="iqomah-circle">
+            <div class="iq-title" id="iqomah-title">IQOMAH</div>
+            <div class="iq-timer" id="iqomah-timer">-00:00:00</div>
+          </div>
+        </div>
+      </section>
+
+
+      <footer class="bottom-marquee">
+        <img src="bg-running.jpg" class="panel-bg-img" onerror="this.remove()" />
+        <div class="marquee-track" id="running-text">
+          SELAMAT DATANG DI MASJID AL-IKHLAS BATAM — LURUSKAN DAN RAPATKAN SHAF SHOLAT BERJAMAAH — MOHON NONAKTIFKAN PONSEL ANDA
+        </div>
+      </footer>
+
+
+    </main>
+  </div>
+
+
+  <!-- Layar Gelap Otomatis Selama Sholat Berjamaah Berlangsung -->
+  <div class="sholat-blackout" id="sholat-blackout">
+    <div class="bo-msg" id="bo-msg">HARAP TENANG, SHOLAT BERJAMAAH SEDANG BERLANGSUNG</div>
+    <div class="bo-clock" id="bo-clock">00:00:00</div>
+  </div>
+
+
+  <!-- Panel Koreksi Menit Jadwal & Durasi Iqamah -->
+  <div class="time-panel" id="time-panel">
+    <h4>KOREKSI MENIT JADWAL (+ / - MENIT)</h4>
+    <div class="offset-row"><span>Imsak</span><div class="offset-controls"><button onclick="changeOffset('imsak', -1)">-</button><span class="offset-val" id="val-off-imsak">+2m</span><button onclick="changeOffset('imsak', 1)">+</button></div></div>
+    <div class="offset-row"><span>Subuh</span><div class="offset-controls"><button onclick="changeOffset('fajr', -1)">-</button><span class="offset-val" id="val-off-fajr">+2m</span><button onclick="changeOffset('fajr', 1)">+</button></div></div>
+    <div class="offset-row"><span>Syuruq</span><div class="offset-controls"><button onclick="changeOffset('syuruq', -1)">-</button><span class="offset-val" id="val-off-syuruq">0m</span><button onclick="changeOffset('syuruq', 1)">+</button></div></div>
+    <div class="offset-row"><span>Dzuhur / Jumat</span><div class="offset-controls"><button onclick="changeOffset('dhuhr', -1)">-</button><span class="offset-val" id="val-off-dhuhr">+2m</span><button onclick="changeOffset('dhuhr', 1)">+</button></div></div>
+    <div class="offset-row"><span>Ashar</span><div class="offset-controls"><button onclick="changeOffset('asr', -1)">-</button><span class="offset-val" id="val-off-asr">+2m</span><button onclick="changeOffset('asr', 1)">+</button></div></div>
+    <div class="offset-row"><span>Maghrib</span><div class="offset-controls"><button onclick="changeOffset('maghrib', -1)">-</button><span class="offset-val" id="val-off-maghrib">+2m</span><button onclick="changeOffset('maghrib', 1)">+</button></div></div>
+    <div class="offset-row"><span>Isya</span><div class="offset-controls"><button onclick="changeOffset('isha', -1)">-</button><span class="offset-val" id="val-off-isha">+2m</span><button onclick="changeOffset('isha', 1)">+</button></div></div>
+
+    <h4>DURASI IQAMAH (MENIT)</h4>
+    <div class="offset-row"><span>Iqamah Subuh</span><div class="offset-controls"><button onclick="changeIqamah('fajr', -1)">-</button><span class="offset-val" id="val-iq-fajr">15m</span><button onclick="changeIqamah('fajr', 1)">+</button></div></div>
+    <div class="offset-row"><span>Iqamah Dzuhur</span><div class="offset-controls"><button onclick="changeIqamah('dhuhr', -1)">-</button><span class="offset-val" id="val-iq-dhuhr">10m</span><button onclick="changeIqamah('dhuhr', 1)">+</button></div></div>
+    <div class="offset-row"><span>Jeda Khutbah Jumat</span><div class="offset-controls"><button onclick="changeIqamah('jumat', -1)">-</button><span class="offset-val" id="val-iq-jumat">10m</span><button onclick="changeIqamah('jumat', 1)">+</button></div></div>
+    <div class="offset-row"><span>Iqamah Ashar</span><div class="offset-controls"><button onclick="changeIqamah('asr', -1)">-</button><span class="offset-val" id="val-iq-asr">10m</span><button onclick="changeIqamah('asr', 1)">+</button></div></div>
+    <div class="offset-row"><span>Iqamah Maghrib</span><div class="offset-controls"><button onclick="changeIqamah('maghrib', -1)">-</button><span class="offset-val" id="val-iq-maghrib">7m</span><button onclick="changeIqamah('maghrib', 1)">+</button></div></div>
+    <div class="offset-row"><span>Iqamah Isya</span><div class="offset-controls"><button onclick="changeIqamah('isha', -1)">-</button><span class="offset-val" id="val-iq-isha">10m</span><button onclick="changeIqamah('isha', 1)">+</button></div></div>
+
+
+    <h4>KOREKSI TANGGAL HIJRIAH (+ / - HARI)</h4>
+    <div class="offset-row">
+      <span>Geser Tanggal Hijriah</span>
+      <div class="offset-controls">
+        <button onclick="changeHijriOffset(-1)">-</button>
+        <span class="offset-val" id="val-hijri-offset">0h</span>
+        <button onclick="changeHijriOffset(1)">+</button>
+      </div>
+    </div>
+
+
+
+
+    <button class="reset-btn" onclick="resetTimeSettings()">Reset Koreksi ke Standar (+2m)</button>
+  </div>
+
+
+
+  <div class="floating-controls">
+    <button onclick="testBlackoutMode()">Tes Layar Sholat</button>
+    <button id="sound-btn" onclick="toggleSound()">Adzan: ON</button>
+    <button onclick="testAdhan('subuh')">Tes Subuh</button>
+    <button onclick="testAdhan('regular')">Tes Adzan</button>
+    <button onclick="testIqomahMode()">Tes Iqomah Overlay</button>
+    <button onclick="stopAllAudio()">Stop</button>
+    <button onclick="toggleFullScreen()">Full Screen</button>
+    <button onclick="toggleTimePanel()">Koreksi Waktu</button>
+
+
+  </div>
+  <audio id="adhan-regular" src="E:\Sholat timer\adhan.mp3" preload="auto"></audio>
+  <audio id="adhan-subuh" src="adhan-subuh.mp3" preload="auto"></audio>
+
+
+
+
+  <script>
+    
+    const CONFIG = {
+      orgTitle: "MASJID AL-IKHLAS BATAM",
+      orgSubtitle: "Tembesi, Kota Batam, Kepulauan Riau",
+      cityLines: "BATAM,<br>INDONESIA",
+      latitude: 1.0456,
+      longitude: 104.0305,
+      timezone: 7,
+      fajrAngle: 20,
+      ishaAngle: 18,
+      slideDurationSec: 15,
+      offsets: { imsak: 2, fajr: 2, syuruq: 0, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 },
+      // DURASI IQOMAH (dalam menit) - Termasuk pengaturan khusus Hari Jumat
+      iqamahMinutes: {
+        fajr: 15,
+        dhuhr: 10,
+        jumat: 10,   // Hitung mundur sebelum Khutbah/Layar Gelap Jumat
+        asr: 10,
+        maghrib: 7,
+        isha: 10
+      },
+      // DURASI LAYAR GELAP SAAT SHOLAT / KHUTBAH BERLANGSUNG (dalam menit)
+      sholatDurationMinutes: {
+        fajr: 15,
+        dhuhr: 12,
+        jumat: 35,   // Layar gelap khusus Khutbah & Sholat Jumat (35 menit)
+        asr: 12,
+        maghrib: 10,
+        isha: 15
+      }
+    };
+    let soundEnabled = true, lastAlertedPrayer = "", activeIqamah = null, activeSholatEnd = null, currentSlideIdx = 0;
+    const audioRegular = document.getElementById("adhan-regular");
+    const audioSubuh = document.getElementById("adhan-subuh");
+    function fitScreen1920x1080() {
+      const screenEl = document.getElementById("tv-screen");
+      if (!screenEl) return;
+      const scale = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+      screenEl.style.transformOrigin = "center center";
+      screenEl.style.transform = "scale(" + scale + ")";
+    }
+    window.addEventListener("resize", fitScreen1920x1080);
+    fitScreen1920x1080();
+ 
+    function showSlide(index) {
+      const slides = document.querySelectorAll(".slide-img");
+      const placeholder = document.getElementById("slide-placeholder");
+      if (slides.length === 0) return;
+      if (placeholder) placeholder.style.display = "none";
+
+      const nextImg = slides[index % slides.length];
+      slides.forEach(function(img) {
+        if (img.classList.contains("active-slide") && img !== nextImg) {
+          img.classList.remove("active-slide");
+          img.classList.add("prev-slide");
+        } else if (img !== nextImg) {
+          img.classList.remove("active-slide", "prev-slide");
+        }
+      });
+
+      nextImg.classList.remove("prev-slide", "active-slide");
+      void nextImg.offsetWidth;
+      nextImg.classList.add("active-slide");
+    }
+
+
+    window.addEventListener("load", function() { showSlide(0); });
+    setInterval(function() {
+      const slides = document.querySelectorAll(".slide-img");
+      if (slides.length > 0) {
+        currentSlideIdx = (currentSlideIdx + 1) % slides.length;
+        showSlide(currentSlideIdx);
+      }
+    }, CONFIG.slideDurationSec * 1000);
+    function stopAllAudio() { audioRegular.pause(); audioRegular.currentTime = 0; audioSubuh.pause(); audioSubuh.currentTime = 0; }
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById("sound-btn").innerText = "Adzan: " + (soundEnabled ? "ON" : "OFF");
+      if (!soundEnabled) stopAllAudio();
+    }
+    function playBeep(freq, dur) {
+      if (!soundEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain();
+        osc.type = "sine"; osc.frequency.setValueAtTime(freq || 880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.35, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + (dur || 1.5));
+        osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + (dur || 1.5));
+      } catch (e) {}
+    }
+    function playAdhanByType(id) {
+      if (!soundEnabled) return;
+      stopAllAudio();
+      const targetAudio = (id === "fajr") ? audioSubuh : audioRegular;
+      try { const p = targetAudio.play(); if (p !== undefined) p.catch(function() { playBeep(880, 1.5); }); } catch (e) { playBeep(880, 1.5); }
+    }
+    function testAdhan(type) {
+      stopAllAudio();
+      const targetAudio = (type === "subuh") ? audioSubuh : audioRegular;
+      try { const p = targetAudio.play(); if (p !== undefined) p.catch(function() { playBeep(880, 1.5); }); } catch (e) { playBeep(880, 1.5); }
+    }
+    function testIqomahMode() {
+      activeSholatEnd = null;
+      const isFriday = (new Date().getDay() === 5);
+      activeIqamah = activeIqamah ? null : { id: "dhuhr", name: isFriday ? "JUMAT" : "DZUHUR", isJumat: isFriday, endTime: new Date(Date.now() + 10000) };
+    }
+    function testBlackoutMode() {
+      activeIqamah = null;
+      const isFriday = (new Date().getDay() === 5);
+      document.getElementById("bo-msg").innerText = isFriday
+        ? "HARAP TENANG, KHUTBAH & SHOLAT JUMAT SEDANG BERLANGSUNG"
+        : "JAGA KETERTIBAN, SHOLAT SEDANG BERLANGSUNG";
+      activeSholatEnd = activeSholatEnd ? null : new Date(Date.now() + 10000);
+    }
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function() {});
+      else if (document.exitFullscreen) document.exitFullscreen();
+    }
+
+
+
+
+    function calcPrayerTimes(date, lat, lng, tz) {
+      const D2R = Math.PI / 180, R2D = 180 / Math.PI;
+      const year = date.getFullYear(), month = date.getMonth() + 1, day = date.getDate();
+      const a = Math.floor((14 - month) / 12), y = year + 4800 - a, m = month + 12 * a - 3;
+      const jd = day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+      const d = jd - 2451545.0, g = (357.529 + 0.98560028 * d) % 360, q = (280.459 + 0.98564736 * d) % 360;
+      const L = (q + 1.915 * Math.sin(g * D2R) + 0.020 * Math.sin(2 * g * D2R)) % 360, e = 23.439 - 0.00000036 * d;
+      const RA = R2D * Math.atan2(Math.cos(e * D2R) * Math.sin(L * D2R), Math.cos(L * D2R)) / 15;
+      const decl = R2D * Math.asin(Math.sin(e * D2R) * Math.sin(L * D2R)), eqt = q / 15 - ((RA + 360) % 24);
+      const dhuhrBase = 12 + tz - lng / 15 - eqt;
+      function sunAngleTime(angle, isMorning) {
+        const cosH = (-Math.sin(angle * D2R) - Math.sin(lat * D2R) * Math.sin(decl * D2R)) / (Math.cos(lat * D2R) * Math.cos(decl * D2R));
+        return dhuhrBase + (isMorning ? -1 : 1) * (R2D * Math.acos(Math.max(-1, Math.min(1, cosH))) / 15);
+      }
+      const asrAngle = -R2D * Math.atan(1 / (1 + Math.tan(Math.abs(lat - decl) * D2R))), rawFajr = sunAngleTime(CONFIG.fajrAngle, true);
+      return {
+        imsak: (rawFajr - 10 / 60) + (CONFIG.offsets.imsak / 60),
+        fajr: rawFajr + (CONFIG.offsets.fajr / 60),
+        syuruq: sunAngleTime(0.833, true) + (CONFIG.offsets.syuruq / 60),
+        dhuhr: dhuhrBase + (CONFIG.offsets.dhuhr / 60),
+        asr: sunAngleTime(asrAngle, false) + (CONFIG.offsets.asr / 60),
+        maghrib: sunAngleTime(0.833, false) + (CONFIG.offsets.maghrib / 60),
+        isha: sunAngleTime(CONFIG.ishaAngle, false) + (CONFIG.offsets.isha / 60)
+      };
+    }
+    function decimalToDate(base, dec) {
+      const h = Math.floor(dec), m = Math.floor((dec - h) * 60), s = Math.floor(((dec - h) * 60 - m) * 60);
+      const r = new Date(base); r.setHours(h, m, s, 0); return r;
+    }
+    function formatHHMM(d) { return d.toTimeString().slice(0, 5); }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function updateDashboard() {
+      const now = new Date();
+      const isFriday = (now.getDay() === 5); // Otomatis deteksi Hari Jumat
+      const timeStr = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+      document.getElementById("org-title").innerText = CONFIG.orgTitle;
+      document.getElementById("org-subtitle").innerText = CONFIG.orgSubtitle;
+      document.getElementById("city-name").innerHTML = CONFIG.cityLines;
+      document.getElementById("clock").innerText = timeStr;
+      document.getElementById("bo-clock").innerText = timeStr;
+      document.getElementById("gregorian-day").innerText = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
+      document.getElementById("gregorian-year").innerText = now.getFullYear();
+
+
+      try { document.getElementById("hijri-date").innerText = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now).toUpperCase(); } catch (e) {}
+
+
+      // Ubah label Dzuhur menjadi JUMAT secara otomatis pada hari Jumat
+      const dhuhrLabelEl = document.querySelector("#card-dhuhr .p-name");
+      if (dhuhrLabelEl) dhuhrLabelEl.innerText = isFriday ? "JUMAT" : "DZUHUR";
+
+      const blackoutEl = document.getElementById("sholat-blackout");
+      if (activeSholatEnd && now < activeSholatEnd) {
+        blackoutEl.classList.add("active");
+        return;
+      } else {
+        activeSholatEnd = null;
+        blackoutEl.classList.remove("active");
+      }
+
+      const raw = calcPrayerTimes(now, CONFIG.latitude, CONFIG.longitude, CONFIG.timezone);
+      document.getElementById("sidebar-bottom-text").innerText = "IMSAK " + formatHHMM(decimalToDate(now, raw.imsak)) + " | SYURUQ " + formatHHMM(decimalToDate(now, raw.syuruq));
+      const prayers = [
+        { id: "fajr", name: "SUBUH", time: decimalToDate(now, raw.fajr) },
+        { id: "dhuhr", name: isFriday ? "JUMAT" : "DZUHUR", time: decimalToDate(now, raw.dhuhr) },
+        { id: "asr", name: "ASHAR", time: decimalToDate(now, raw.asr) },
+        { id: "maghrib", name: "MAGHRIB", time: decimalToDate(now, raw.maghrib) },
+        { id: "isha", name: "ISYA", time: decimalToDate(now, raw.isha) }
+      ];
+      prayers.forEach(function(p) {
+        document.getElementById("time-" + p.id).innerText = formatHHMM(p.time);
+        document.getElementById("card-" + p.id).classList.remove("active");
+      });
+      const iqOverlay = document.getElementById("iqomah-overlay");
+      const slideArea = document.getElementById("slide-area");
+      if (activeIqamah && now < activeIqamah.endTime) {
+        slideArea.style.visibility = "hidden";
+        iqOverlay.classList.add("show");
+        document.getElementById("card-" + activeIqamah.id).classList.add("active");
+        document.getElementById("iqomah-title").innerText = "IQOMAH " + activeIqamah.name;
+        const iqSec = Math.max(0, Math.floor((activeIqamah.endTime - now) / 1000));
+        document.getElementById("iqomah-timer").innerText = "-" + pad(Math.floor(iqSec / 3600)) + ":" + pad(Math.floor((iqSec % 3600) / 60)) + ":" + pad(iqSec % 60);
+        if (iqSec === 0) {
+          stopAllAudio();
+          playBeep(1046, 2.0);
+          const durKey = activeIqamah.isJumat ? "jumat" : activeIqamah.id;
+          const sholatDur = CONFIG.sholatDurationMinutes[durKey] || 12;
+          document.getElementById("bo-msg").innerText = activeIqamah.isJumat
+            ? "HARAP TENANG, KHUTBAH & SHOLAT JUMAT SEDANG BERLANGSUNG"
+            : "JAGA KETERTIBAN, SHOLAT SEDANG BERLANGSUNG";
+          activeSholatEnd = new Date(now.getTime() + sholatDur * 60000);
+          activeIqamah = null;
+        }
+        return;
+      } else {
+        activeIqamah = null;
+        iqOverlay.classList.remove("show");
+        slideArea.style.visibility = "visible";
+      }
+      let nextP = prayers.find(function(p) { return p.time > now; });
+      if (!nextP) {
+        const tmr = new Date(now);
+        tmr.setDate(tmr.getDate() + 1);
+        nextP = { id: "fajr", name: "SUBUH", time: decimalToDate(tmr, calcPrayerTimes(tmr, CONFIG.latitude, CONFIG.longitude, CONFIG.timezone).fajr) };
+      }
+      
+      const diffSec = Math.floor((nextP.time - now) / 1000);
+      if (diffSec === 0 && lastAlertedPrayer !== nextP.name + now.getDate()) {
+        lastAlertedPrayer = nextP.name + now.getDate();
+        playAdhanByType(nextP.id);
+        const isJumatNow = (isFriday && nextP.id === "dhuhr");
+        const iqDur = CONFIG.iqamahMinutes[isJumatNow ? "jumat" : nextP.id] || 10;
+        activeIqamah = {
+          id: nextP.id,
+          name: nextP.name,
+          isJumat: isJumatNow,
+          endTime: new Date(now.getTime() + iqDur * 60000)
+        };
+      }
+    }
+    updateDashboard();
+    setInterval(updateDashboard, 1000);
+
+
+// Sembunyikan kursor saat masuk Full Screen (baik via tombol maupun F11)
+
+    function checkFullScreenCursor() {
+      const isFs = !!(document.fullscreenElement || (window.innerHeight === screen.height && window.innerWidth === screen.width));
+      document.documentElement.classList.toggle("hide-cursor", isFs);
+    }
+    document.addEventListener("fullscreenchange", checkFullScreenCursor);
+    window.addEventListener("resize", checkFullScreenCursor);
+    checkFullScreenCursor();
+
+
+
+    // =========================================================================
+    // PENGATURAN & PENYIMPANAN KOREKSI MENIT JADWAL + DURASI IQAMAH
+    // =========================================================================
+    function toggleTimePanel() {
+      const colorPanel = document.getElementById("color-panel");
+      if (colorPanel) colorPanel.classList.remove("open");
+      document.getElementById("time-panel").classList.toggle("open");
+      refreshTimePanelUI();
+    }
+
+    function refreshTimePanelUI() {
+      const offKeys = ["imsak", "fajr", "syuruq", "dhuhr", "asr", "maghrib", "isha"];
+      offKeys.forEach(function(k) {
+        const val = CONFIG.offsets[k] || 0;
+        const el = document.getElementById("val-off-" + k);
+        if (el) el.innerText = (val > 0 ? "+" : "") + val + "m";
+      });
+      const iqKeys = ["fajr", "dhuhr", "jumat", "asr", "maghrib", "isha"];
+      iqKeys.forEach(function(k) {
+        const val = CONFIG.iqamahMinutes[k] || 10;
+        const el = document.getElementById("val-iq-" + k);
+        if (el) el.innerText = val + "m";
+      });
+      const hVal = CONFIG.hijriOffset || 0;
+      const hEl = document.getElementById("val-hijri-offset");
+      if (hEl) hEl.innerText = (hVal > 0 ? "+" : "") + hVal + "h";
+    }
+
+
+
+    function changeHijriOffset(delta) {
+      CONFIG.hijriOffset = (CONFIG.hijriOffset || 0) + delta;
+      saveTimeSettings();
+      refreshTimePanelUI();
+      updateDashboard();
+    }
+
+
+
+    function changeIqamah(key, delta) {
+      const nextVal = (CONFIG.iqamahMinutes[key] || 10) + delta;
+      CONFIG.iqamahMinutes[key] = Math.max(1, nextVal);
+      saveTimeSettings();
+      refreshTimePanelUI();
+    }
+
+     function saveTimeSettings() {
+      localStorage.setItem("masjidTvTimeSettings", JSON.stringify({
+        offsets: CONFIG.offsets,
+        iqamahMinutes: CONFIG.iqamahMinutes,
+        hijriOffset: CONFIG.hijriOffset || 0
+      }));
+    }
+
+
+
+    function loadTimeSettings() {
+      const saved = localStorage.getItem("masjidTvTimeSettings");
+      if (!saved) return;
+      try {
+        const data = JSON.parse(saved);
+        if (data.offsets) Object.assign(CONFIG.offsets, data.offsets);
+        if (data.iqamahMinutes) Object.assign(CONFIG.iqamahMinutes, data.iqamahMinutes);
+        if (typeof data.hijriOffset === "number") CONFIG.hijriOffset = data.hijriOffset;
+        refreshTimePanelUI();
+        updateDashboard();
+      } catch (e) {}
+    }
+
+
+
+    function resetTimeSettings() {
+      localStorage.removeItem("masjidTvTimeSettings");
+      CONFIG.offsets = { imsak: 2, fajr: 2, syuruq: 0, dhuhr: 2, asr: 2, maghrib: 2, isha: 2 };
+      CONFIG.iqamahMinutes = { fajr: 15, dhuhr: 10, jumat: 10, asr: 10, maghrib: 7, isha: 10 };
+      CONFIG.hijriOffset = 0;
+      refreshTimePanelUI();
+      updateDashboard();
+    }
+
+    loadTimeSettings();
+
+
+
+  </script>
+</body>
+</html>
+
+
+
+
