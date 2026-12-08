@@ -765,11 +765,43 @@
       document.getElementById("gregorian-day").innerText = now.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" });
       document.getElementById("gregorian-year").innerText = now.getFullYear();
 
-      try {
-        const hijriDateObj = new Date(now);
-        hijriDateObj.setDate(hijriDateObj.getDate() + (CONFIG.hijriOffset || 0));
-        document.getElementById("hijri-date").innerText = new Intl.DateTimeFormat("id-ID-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(hijriDateObj).toUpperCase();
-      } catch (e) {}
+       
+
+       (function updateHijriIndonesian() {
+        const bulanHijriah = [
+          "MUHARRAM", "SAFAR", "RABIUL AWAL", "RABIUL AKHIR",
+          "JUMADIL AWAL", "JUMADIL AKHIR", "RAJAB", "SYA'BAN",
+          "RAMADHAN", "SYAWAL", "DZULQA'DAH", "DZULHIJJAH"
+        ];
+        const hDate = new Date(now);
+        hDate.setDate(hDate.getDate() + (CONFIG.hijriOffset || 0));
+
+        // Ambil angka tanggal, bulan (1-12), dan tahun menggunakan kalender Umm al-Qura
+        let hDay, hMonthIdx, hYear;
+        try {
+          const parts = new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", {
+            day: "numeric", month: "numeric", year: "numeric"
+          }).formatToParts(hDate);
+          hDay = parseInt(parts.find(function(p) { return p.type === "day"; }).value, 10);
+          hMonthIdx = parseInt(parts.find(function(p) { return p.type === "month"; }).value, 10) - 1;
+          hYear = parseInt(parts.find(function(p) { return p.type === "year"; }).value, 10);
+        } catch (e) {
+          // Cadangan perhitungan matematis jika Smart TV sangat lama
+          const jd = Math.floor((hDate.getTime() / 86400000) + 2440587.5);
+          let l = jd - 1948440 + 10632;
+          const n = Math.floor((l - 1) / 10631);
+          l = l - 10631 * n + 354;
+          const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+          l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+          hMonthIdx = Math.floor((24 * l) / 709) - 1;
+          hDay = l - Math.floor((709 * (hMonthIdx + 1)) / 24);
+          hYear = 30 * n + j - 30;
+        }
+        const namaBulan = bulanHijriah[hMonthIdx] || "HIJRIAH";
+        document.getElementById("hijri-date").innerText = hDay + " " + namaBulan + " " + hYear + " H";
+      })();
+
+
 
       const dhuhrLabelEl = document.querySelector("#card-dhuhr .p-name");
       if (dhuhrLabelEl) dhuhrLabelEl.innerText = isFriday ? "JUMAT" : "DZUHUR";
